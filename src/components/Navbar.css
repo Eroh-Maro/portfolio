@@ -2,8 +2,9 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--field);
-  color: var(--on-field);
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
   view-transition-name: nav;
 }
 .nav-row {
@@ -81,7 +82,7 @@
     padding: 0.5rem var(--gutter) 1.75rem;
     height: calc(100dvh - 4.5rem);
     overflow-y: auto;
-    background: var(--field);
+    background: var(--paper);
   }
   .nav-links.is-open { display: flex; }
   .nav-links a { padding: 0.7rem 0; font-size: 1.5rem; font-weight: 600; }
