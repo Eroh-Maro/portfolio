@@ -1,47 +1,51 @@
-import React, { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
-import "./App.css";
-import "aos/dist/aos.css";
-import AOS from "aos";
-import ScrollToTop from "./components/ScrollToTop";
+import { useCallback, useState } from "react";
+import { flushSync } from "react-dom";
+import { Outlet, ScrollRestoration } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
-function App() {
-  const [theme, setTheme] = useState("dark");
+const root = document.documentElement;
 
-  useEffect(() => {
-    AOS.init({ duration: 800, once: true });
-
-    // Load saved theme (or fallback to dark)
-    const savedTheme = localStorage.getItem("theme") || "dark";
-
-    setTheme(savedTheme);
-    document.documentElement.setAttribute("data-theme", savedTheme);
-  }, []);
-
-  const toggleTheme = () => {
-    const newTheme = theme === "dark" ? "light" : "dark";
-
-    setTheme(newTheme);
-    document.documentElement.setAttribute("data-theme", newTheme);
-    localStorage.setItem("theme", newTheme);
-  };
-
-  return (
-    <div className="appContainer">
-      {/* pass toggleTheme to navbar */}
-      <Navbar onToggleTheme={toggleTheme} />
-
-      <ScrollToTop behavior="auto" />
-
-      <main className="main">
-        <Outlet />
-      </main>
-
-      <Footer />
-    </div>
-  );
+function save(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Private browsing can block storage. The choice still works for this visit.
+  }
 }
 
-export default App;
+export default function App() {
+  // index.html has already set both of these before React starts.
+  const [theme, setTheme] = useState(root.dataset.theme);
+  const [role, setRole] = useState(root.dataset.role);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    save("theme", next);
+    setTheme(next);
+  };
+
+  const chooseRole = useCallback((next) => {
+    const apply = () => {
+      root.dataset.role = next;
+      flushSync(() => setRole(next));
+    };
+    save("role", next);
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(apply);
+    else apply();
+  }, []);
+
+  return (
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <Navbar theme={theme} onToggleTheme={toggleTheme} />
+      <main id="main">
+        <Outlet context={{ role, chooseRole }} />
+      </main>
+      <Footer />
+      <ScrollRestoration />
+    </>
+  );
+}

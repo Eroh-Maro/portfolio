@@ -1,114 +1,112 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+/* ---------- Colour ----------
+   Light mode is pale grey with blue. Dark mode is black with orange.
+   --accent is the main colour, --field is the area behind the nav and hero. */
+:root {
+  --accent: #2447E8;
+  --on-accent: #FFFFFF;
 
-/* ================================
-   Global Reset
-   ================================ */
+  --paper: #FFFFFF;
+  --wash: #F4F6FB;
+  --ink: #10142B;
+  --ink-2: #4F5675;
+  --line: #DADFEC;
+  --edge: #858CA8;
+  --link: #2447E8;
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+  --field: #EEF1F8;
+  --on-field: #10142B;
+  --solid: var(--accent);
+  --solid-hover: #1933B5;
+  --on-solid: var(--on-accent);
+
+  --deep: #10142B;
+  --invite: #FFFFFF;
+
+  --ok-bg: #D6F5E3;
+  --bad-bg: #FFE0DC;
+
+  --gutter: clamp(1.25rem, 4.5vw, 4rem);
+  --section: clamp(4.5rem, 10vw, 8.5rem);
+  color-scheme: light;
 }
 
-/* ================================
-   Root / HTML
-   ================================ */
+[data-theme="dark"] {
+  --accent: #F97316;
+  --on-accent: #0E0F13;
 
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
+  --paper: #0E0F13;
+  --wash: #1A1C22;
+  --ink: #F4F4F6;
+  --ink-2: #ABAEB9;
+  --line: #2C2F38;
+  --edge: #757987;
+  --link: #FF9A52;
 
-  /* PREVENT SCROLLBAR LAYOUT SHIFT */
-  scrollbar-gutter: stable;
+  --field: #16181E;
+  --on-field: #F4F4F6;
+  --solid-hover: #FF8D3D;
+
+  --deep: #16181E;
+  --invite: var(--accent);
+
+  --ok-bg: #174A33;
+  --bad-bg: #5E231F;
+  color-scheme: dark;
 }
 
-/* ================================
-   Body
-   ================================ */
-
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  min-height: 100vh;
-
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: Montserrat, system-ui, sans-serif;
-  line-height: 1.6;
-
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Familjen Grotesk Variable", system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  /* SAFETY NET AGAINST HORIZONTAL JITTER */
-  overflow-x: hidden;
 }
+h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -0.025em; line-height: 1.03; }
+h1 { font-size: clamp(2.75rem, 6vw, 5rem); }
+h2 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); }
+h3 { letter-spacing: -0.015em; line-height: 1.2; }
+a { color: var(--link); text-underline-offset: 0.2em; }
+.nav a, .footer a { color: inherit; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+.nav :focus-visible, .hero :focus-visible { outline-color: var(--on-field); }
 
-/* ================================
-   Dark Theme Variables (Default)
-   ================================ */
+.wrap { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-top: var(--section); }
+.section-head { margin-bottom: clamp(2rem, 4vw, 3.25rem); }
+.section-head p { max-width: 56ch; margin: 1rem 0 0; color: var(--ink-2); font-size: 1.25rem; line-height: 1.45; }
 
-:root {
-  /* Base */
-  --color-bg: #0C0D11;
-  --color-text: #ECEDEF;
-  --color-text-muted: #9BA1AC;
-
-  /* Brand / Primary (true orange, not red-orange) */
-  --color-primary: #F97316;
-  --color-primary-hover: #FB8A3C;
-  --color-primary-dark: #EA580C;
-  --color-primary-glow: rgba(249, 115, 22, 0.3);
-  --color-primary-soft: rgba(249, 115, 22, 0.12);
-  --color-on-primary: #FFFFFF;
-
-  /* UI Accents */
-  --color-accent: #3B82F6;
-  --color-success: #22C55E;
-  --color-warning: #FACC15;
-  --color-danger: #EF4444;
-
-  /* Surfaces */
-  --color-surface-1: #14161C;
-  --color-surface-2: #1B1E26;
-  --color-border: #262A35;
-
-  /* Effects */
-  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-glow-primary: 0 4px 16px var(--color-primary-glow);
-
-  /* Radius & Timing */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.hero .actions, .detail-head .actions { margin-top: 0; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.125rem;
+  padding: 0.65rem 1.4rem;
+  border: 2px solid var(--solid);
+  border-radius: 8px;
+  background: var(--solid);
+  color: var(--on-solid);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
 }
+.btn:hover { background: var(--solid-hover); border-color: var(--solid-hover); }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+.btn-line { background: transparent; border-color: currentColor; color: var(--ink); }
+.btn-line:hover { background: color-mix(in srgb, currentColor 10%, transparent); border-color: currentColor; }
+.footer .btn-pass { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.footer .btn-pass:hover { background: #fff; border-color: #fff; color: #10142B; }
 
-/* ================================
-   Light Theme Variables
-   ================================ */
+.skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 30; padding: 0.75rem 1rem; background: var(--solid); color: var(--on-solid); }
+.skip-link:focus { top: 1rem; }
 
-html[data-theme="light"] {
-  --color-bg: #F8F8FA;
-  --color-text: #15171C;
-  --color-text-muted: #5B616B;
-
-  /* Slightly deeper orange so it holds up on white */
-  --color-primary: #EA580C;
-  --color-primary-hover: #F97316;
-  --color-primary-dark: #C2410C;
-  --color-primary-glow: rgba(234, 88, 12, 0.22);
-  --color-primary-soft: rgba(234, 88, 12, 0.1);
-  --color-on-primary: #FFFFFF;
-
-  --color-accent: #2563EB;
-  --color-success: #16A34A;
-  --color-warning: #CA8A04;
-  --color-danger: #DC2626;
-
-  --color-surface-1: #FFFFFF;
-  --color-surface-2: #F1F2F5;
-  --color-border: #E2E4E9;
-
-  --shadow-soft: 0 6px 18px rgba(0, 0, 0, 0.08);
-  --shadow-glow-primary: 0 4px 14px var(--color-primary-glow);
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
 }

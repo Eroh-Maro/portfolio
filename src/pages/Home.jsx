@@ -1,20 +1,42 @@
-import React from "react";
+import { useOutletContext } from "react-router-dom";
 import Hero from "../components/Hero";
-import Services from "../components/Services";
-import Stats from "../components/Stats";
-import Projects from "../components/Projects";
-import Certifications from "../components/Certifications";
+import Work from "../components/Work";
+import Certificates from "../components/Certificates";
+import Teaching from "../components/Teaching";
+import ServiceList from "../components/ServiceList";
+import { roles } from "../data/roles";
 
-const home = () => {
+function HomeServices() {
   return (
-    <div className="homeContainer">
-      <Hero />
-      <Services />
-      <Stats />
-      <Certifications />
-      <Projects/>
-    </div>
+    <section id="services" className="section wrap">
+      <div className="section-head">
+        <h2>Services</h2>
+        <p>What I can build for you, and where prices start.</p>
+      </div>
+      <ServiceList />
+    </section>
   );
+}
+
+const sections = {
+  work: Work,
+  certificates: Certificates,
+  teaching: Teaching,
+  services: HomeServices,
 };
 
-export default home;
+export default function Home() {
+  const { role, chooseRole } = useOutletContext();
+  const { order } = roles.find((r) => r.id === role);
+
+  return (
+    <>
+      <title>Eroh Maro, backend and full-stack developer</title>
+      <Hero role={role} onChoose={chooseRole} />
+      {order.map((id) => {
+        const Section = sections[id];
+        return <Section key={id} />;
+      })}
+    </>
+  );
+}

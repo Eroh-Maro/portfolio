@@ -1,59 +1,55 @@
-// src/components/Hero.jsx
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import portrait from "../assets/maro.webp";
+import { roles } from "../data/roles";
+import { site } from "../data/site";
 import "./Hero.css";
 
-function Hero() {
-  const [theme, setTheme] = useState("dark");
-
-  useEffect(() => {
-    const html = document.documentElement;
-    setTheme(html.getAttribute("data-theme") || "dark");
-
-    const observer = new MutationObserver(() => {
-      setTheme(html.getAttribute("data-theme"));
-    });
-
-    observer.observe(html, { attributes: true });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const imageSrc =
-    theme === "light" ? "/me-white.png" : "/me-dark.png" ;
+export default function Hero({ role, onChoose }) {
+  const current = roles.find((r) => r.id === role);
 
   return (
     <section className="hero">
-      <div className="hero-left" data-aos="fade-right">
-        <span className="hero-badge">Hello, I’m</span>
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <h1>I’m Maro. I build backends that know who’s asking.</h1>
 
-        <h1 className="hero-title">
-          Eroh <span>Maro</span>
-        </h1>
+          <fieldset className="passes">
+            <legend>So, who’s asking?</legend>
+            <div className="passes-row">
+              {roles.map((r) => (
+                <label key={r.id} className="pass">
+                  <input
+                    type="radio"
+                    name="role"
+                    value={r.id}
+                    checked={r.id === role}
+                    onChange={() => onChoose(r.id)}
+                  />
+                  <span className="pass-body">
+                    <span className="pass-label">{r.label}</span>
+                    <span className="pass-hint">{r.hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <p className="hero-subtitle">
-          Software Engineer & Digital Problem Solver
-        </p>
-
-        <div className="hero-actions">
-          <Link to="/about" className="btn-primary">
-            Get to know me
-          </Link>
-          <Link to="/servicesPage" className="btn-secondary">
-            View my services
-          </Link>
+          <div className="hero-answer" aria-live="polite">
+            <p>{current.answer}</p>
+            <div className="actions">
+              <Link className="btn" to={current.primary.to}>{current.primary.label}</Link>
+              <Link className="btn btn-line" to={current.secondary.to}>{current.secondary.label}</Link>
+              {current.showCv && site.cvUrl && (
+                <a className="btn btn-line" href={site.cvUrl} download>Download CV</a>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div className="hero-right" data-aos="fade-left">
-        <img
-          src={imageSrc}
-          alt="Eroh Maro"
-          className="hero-image"
-        />
+        <div className="hero-portrait">
+          <img src={portrait} width="624" height="1052" alt="Maro in a black suit jacket and white embroidered shirt" fetchPriority="high" />
+        </div>
       </div>
     </section>
   );
 }
-
-export default Hero;

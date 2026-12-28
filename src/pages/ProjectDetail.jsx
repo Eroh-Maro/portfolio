@@ -1,59 +1,60 @@
-import { useParams, Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import projects from "../data/projects";
-import "./ProjectDetail.css";
+import AccessList from "../components/AccessList";
+import NotFound from "./NotFound";
+import "./Detail.css";
 
-function ProjectDetail() {
+export default function ProjectDetail() {
   const { slug } = useParams();
-  const project = projects.find((p) => p.slug === slug);
+  const index = projects.findIndex((p) => p.slug === slug);
+  if (index < 0) return <NotFound what="project" />;
 
-  if (!project) {
-    return (
-      <section className="project-detail">
-        <p>Project not found.</p>
-        <Link to="/">Back to home</Link>
-      </section>
-    );
-  }
+  const project = projects[index];
+  const next = projects[(index + 1) % projects.length];
 
   return (
-    <section className="project-detail" data-aos="fade-up">
-      <Link to="/" className="back-link">← Back to projects</Link>
+    <article className="detail wrap">
+      <title>{`${project.title} | Eroh Maro`}</title>
+      <Link to="/projects" className="back">All work</Link>
 
-      <img src={project.image} alt={project.title} className="detail-image" />
+      <header className="detail-head">
+        <div>
+          <h1>{project.title}</h1>
+          <p className="detail-tagline">{project.tagline}</p>
+        </div>
+        <div>
+          <p>{project.summary}</p>
+          <div className="actions">
+            <a className="btn" href={project.liveUrl} target="_blank" rel="noreferrer">Open the live site</a>
+            {project.code.map((c) => (
+              <a key={c.url} className="btn btn-line" href={c.url} target="_blank" rel="noreferrer">{c.label}</a>
+            ))}
+          </div>
+        </div>
+      </header>
 
-      <h1>{project.title}</h1>
-      <p className="detail-tagline">{project.tagline}</p>
-      <p className="detail-description">{project.description}</p>
+      <div className="detail-access"><AccessList items={project.access} /></div>
+      <img className="detail-shot" src={project.image} width="1372" height="860" alt={`${project.title} home screen`} />
 
-      <h3>My Role</h3>
-      <p>{project.role}</p>
-
-      <h3>Key Challenges</h3>
-      <ul>
-        {project.challenges.map((c, i) => (
-          <li key={i}>{c}</li>
-        ))}
-      </ul>
-
-      <h3>Stack</h3>
-      <div className="detail-stack">
-        {project.stack.map((tech) => (
-          <span key={tech} className="stack-badge">{tech}</span>
-        ))}
+      <div className="detail-body">
+        <section>
+          <h2>What I did</h2>
+          <ul className="points">
+            {project.work.map((w) => <li key={w}>{w}</li>)}
+          </ul>
+        </section>
+        <dl className="facts">
+          <div><dt>My role</dt><dd>{project.role}</dd></div>
+          <div><dt>In short</dt><dd>{project.fact}</dd></div>
+          <div><dt>Built with</dt><dd>{project.stack.join(", ")}</dd></div>
+        </dl>
       </div>
 
-      <div className="detail-links">
-        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-          Live Demo
-        </a>
-        {project.githubUrl && (
-          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-            GitHub
-          </a>
-        )}
-      </div>
-    </section>
+      {project.gallery?.map((g) => (
+        <img key={g.src} className="detail-shot" src={g.src} width="1372" height="860" alt={g.alt} loading="lazy" />
+      ))}
+
+      <p className="next">Next project: <Link to={`/projects/${next.slug}`}>{next.title}</Link></p>
+    </article>
   );
 }
-
-export default ProjectDetail;

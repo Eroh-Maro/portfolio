@@ -2,18 +2,30 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-
-    <!-- Prevent theme flash on reload -->
-    <script>
-      const theme = localStorage.getItem("theme");
-      if (theme) {
-        document.documentElement.setAttribute("data-theme", theme);
-      }
-    </script>
-
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <script>
+      // Set theme and pass before first paint so nothing flashes.
+      (function () {
+        var root = document.documentElement, theme, role;
+        try {
+          theme = localStorage.getItem("theme");
+          role = localStorage.getItem("role");
+        } catch (e) {}
+        role = new URLSearchParams(location.search).get("for") || role;
+        if (theme !== "dark") theme = "light";
+        if (["hiring", "client", "student"].indexOf(role) < 0) role = "hiring";
+        root.dataset.theme = theme;
+        root.dataset.role = role;
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content="Eroh Maro is a backend-focused full-stack developer and Computer Science student in Delta State, Nigeria. Node.js, Express, MongoDB and React." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Eroh Maro, backend and full-stack developer" />
+    <meta property="og:description" content="I build backends that know who’s asking. See my work, get an estimate, or say hello." />
+    <meta property="og:url" content="https://portfolio-flame-eta-94.vercel.app/" />
+    <meta property="og:image" content="https://portfolio-flame-eta-94.vercel.app/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

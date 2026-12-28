@@ -1,298 +1,168 @@
-// src/pages/Hire.jsx
-import { useState, useRef } from "react";
-import "./Hire.css";
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { send } from "../api";
+import { site } from "../data/site";
+import {
+  CONSULTATION, FEATURES, MIN_CONSULTATION, MIN_PROJECT, PAGES,
+  PROJECT_TYPES, TIMELINES, estimate, naira,
+} from "../data/pricing";
+import "./Forms.css";
 
-/* ================================
-   Pricing Config
-================================ */
+const labelOf = (list, id) => list.find((x) => x.id === id)?.label;
 
-const BASE_PRICES = {
-  landing: 250000,
-  portfolio: 350000,
-  business: 450000,
-  webapp: 700000,
-  mvp: 900000,
-  design: 300000,
-};
-
-const CONSULTATION_PRICES = {
-  "1m": 100000,
-  "2m": 200000,
-  "3m": 325000,
-};
-
-const PAGE_PRICES = {
-  "1-3": 0,
-  "4-6": 80000,
-  "7-10": 150000,
-  "10+": 220000,
-};
-
-const FEATURE_PRICES = {
-  blog: 60000,
-  contact: 30000,
-  booking: 100000,
-  auth: 120000,
-  payments: 180000,
-  admin: 220000,
-  api: 120000,
-  database: 150000,
-  deployment: 60000,
-};
-
-const TIMELINE_MULTIPLIER = {
-  rush: 1.4,
-  normal: 1.15,
-  relaxed: 1.0,
-  flexible: 0.95,
-};
-
-function Hire() {
-  const formRef = useRef(null);
-
-  const [projectType, setProjectType] = useState("");
-  const [pages, setPages] = useState("");
-  const [features, setFeatures] = useState([]);
-  const [timeline, setTimeline] = useState("");
-  const [consultDuration, setConsultDuration] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [sending, setSending] = useState(false);
-
-  const isConsultation = projectType === "consultation";
-
-  const toggleFeature = (key) => {
-    setFeatures((prev) =>
-      prev.includes(key) ? prev.filter((f) => f !== key) : [...prev, key]
-    );
-  };
-
-  /* ================================
-     Price Calculation
-  ================================ */
-
-  const calculateExactPrice = () => {
-    let total = 0;
-
-    if (isConsultation) {
-      total = CONSULTATION_PRICES[consultDuration] || 0;
-    } else {
-      total += BASE_PRICES[projectType] || 0;
-      total += PAGE_PRICES[pages] || 0;
-      features.forEach((f) => (total += FEATURE_PRICES[f] || 0));
-      total *= TIMELINE_MULTIPLIER[timeline] || 1;
-    }
-
-    return Math.round(total);
-  };
-
-  const exactPrice = calculateExactPrice();
-
-  const MIN_PROJECT_PRICE = 250000;
-  const MIN_CONSULT_PRICE = 100000;
-
-  const rawLow = Math.round(exactPrice * 0.9);
-  const rawHigh = Math.round(exactPrice * 1.1);
-
-  const rangeLow = isConsultation
-    ? Math.max(rawLow, MIN_CONSULT_PRICE)
-    : Math.max(rawLow, MIN_PROJECT_PRICE);
-
-  const rangeHigh = rawHigh;
-
-  /* ================================
-     Submit (EmailJS)
-  ================================ */
-
- const handleSubmit = async (e) => {
-  e.preventDefault();
-  setSending(true);
-
-  const templateParams = {
-    name: formRef.current.name.value,
-    email: formRef.current.email.value,
-    project_type: projectType,
-    consult_duration: consultDuration || "N/A",
-    pages: pages || "N/A",
-    timeline: timeline || "N/A",
-    features: features.length ? features.join(", ") : "None",
-    description: formRef.current.description.value,
-    referral: formRef.current.referral.value,
-    exact_price: `₦${exactPrice.toLocaleString()}`,
-    price_range: `₦${rangeLow.toLocaleString()} – ₦${rangeHigh.toLocaleString()}`,
-  };
-
-  try {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/hire`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(templateParams),
-    });
-
-    if (!res.ok) throw new Error("Request failed");
-
-    setSubmitted(true);
-    formRef.current.reset();
-  } catch (err) {
-    console.error("Hire request error:", err);
-    alert("Something went wrong. Please try again.");
-  } finally {
-    setSending(false);
-  }
-};
-
+function Select({ id, label, value, onChange, options }) {
   return (
-    <main className="hire-page">
-      <header className="hire-hero">
-        <h1>Hire Me</h1>
-        <p>Serious projects only. Pricing is based on scope and complexity.</p>
-      </header>
-
-      {!submitted ? (
-        <form ref={formRef} className="hire-form glass" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Name</label>
-            <input name="name" required />
-          </div>
-
-          <div className="form-group">
-            <label>Email</label>
-            <input type="email" name="email" required />
-          </div>
-
-          <div className="form-group">
-            <label>Project type</label>
-            <select
-              required
-              value={projectType}
-              onChange={(e) => {
-                setProjectType(e.target.value);
-                setPages("");
-                setFeatures([]);
-                setTimeline("");
-                setConsultDuration("");
-              }}
-            >
-              <option value="">Select</option>
-              <option value="landing">Landing Page</option>
-              <option value="portfolio">Portfolio Website</option>
-              <option value="business">Business Website</option>
-              <option value="webapp">Web Application</option>
-              <option value="mvp">MVP</option>
-              <option value="design">UI / UX Design</option>
-              <option value="consultation">Consultation</option>
-            </select>
-          </div>
-
-          {isConsultation && (
-            <div className="form-group">
-              <label>Consultation duration</label>
-              <select
-                required
-                value={consultDuration}
-                onChange={(e) => setConsultDuration(e.target.value)}
-              >
-                <option value="">Select</option>
-                <option value="1m">1 month</option>
-                <option value="2m">2 months</option>
-                <option value="3m">3 months</option>
-              </select>
-            </div>
-          )}
-
-          {!isConsultation && (
-            <>
-              <div className="form-group">
-                <label>Number of pages</label>
-                <select
-                  required
-                  value={pages}
-                  onChange={(e) => setPages(e.target.value)}
-                >
-                  <option value="">Select</option>
-                  <option value="1-3">1–3</option>
-                  <option value="4-6">4–6</option>
-                  <option value="7-10">7–10</option>
-                  <option value="10+">10+</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label>Features</label>
-                <div className="checkbox-grid">
-                  {Object.keys(FEATURE_PRICES).map((key) => (
-                    <label key={key} className="checkbox-item">
-                      <input
-                        type="checkbox"
-                        checked={features.includes(key)}
-                        onChange={() => toggleFeature(key)}
-                      />
-                      {key}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="form-group">
-                <label>Timeline</label>
-                <select
-                  required
-                  value={timeline}
-                  onChange={(e) => setTimeline(e.target.value)}
-                >
-                  <option value="">Select</option>
-                  <option value="rush">Less than 2 weeks</option>
-                  <option value="normal">2–4 weeks</option>
-                  <option value="relaxed">1–2 months</option>
-                  <option value="flexible">Flexible</option>
-                </select>
-              </div>
-            </>
-          )}
-
-          <div className="form-group">
-            <label>How did you hear about me?</label>
-            <select name="referral">
-              <option>Google</option>
-              <option>LinkedIn</option>
-              <option>Twitter / X</option>
-              <option>Referral</option>
-              <option>WhatsApp</option>
-              <option>Other</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Project description</label>
-            <textarea name="description" rows="4" required />
-          </div>
-
-          {exactPrice > 0 && (
-            <p className="estimate-note">
-              Estimated range:{" "}
-              <strong>
-                ₦{rangeLow.toLocaleString()} – ₦{rangeHigh.toLocaleString()}
-              </strong>
-            </p>
-          )}
-
-          <p className="minimum-note">
-            Minimum project price: <strong>₦250,000</strong>
-            <br />
-            Minimum consultation fee: <strong>₦100,000 / month</strong>
-          </p>
-
-          <button className="btn-primary" disabled={sending}>
-            {sending ? "Sending..." : "Request a quote"}
-          </button>
-        </form>
-      ) : (
-        <div className="hire-success glass">
-          <h3>Request received</h3>
-          <p>I’ll reach out shortly, or you can contact me directly.</p>
-        </div>
-      )}
-    </main>
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} required>
+        <option value="">Choose one</option>
+        {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+      </select>
+    </div>
   );
 }
 
-export default Hire;
+export default function Hire() {
+  const [params] = useSearchParams();
+  const asked = params.get("type");
+  const [type, setType] = useState(PROJECT_TYPES.some((t) => t.id === asked) ? asked : "");
+  const [pages, setPages] = useState("");
+  const [features, setFeatures] = useState([]);
+  const [timeline, setTimeline] = useState("");
+  const [duration, setDuration] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
+
+  const consultation = type === "consultation";
+  const price = estimate({ type, pages, features, timeline, duration });
+  const range = `${naira(price.low)} to ${naira(price.high)}`;
+
+  const toggleFeature = (id) =>
+    setFeatures((list) => (list.includes(id) ? list.filter((f) => f !== id) : [...list, id]));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setStatus("sending");
+    try {
+      await send("hire", {
+        name: form.get("name"),
+        email: form.get("email"),
+        description: form.get("description"),
+        referral: form.get("referral"),
+        project_type: labelOf(PROJECT_TYPES, type),
+        consult_duration: (consultation && labelOf(CONSULTATION, duration)) || "N/A",
+        pages: (!consultation && labelOf(PAGES, pages)) || "N/A",
+        timeline: (!consultation && labelOf(TIMELINES, timeline)) || "N/A",
+        features: (!consultation && features.map((f) => labelOf(FEATURES, f)).join(", ")) || "None",
+        exact_price: naira(price.exact),
+        price_range: range,
+      });
+      setStatus("sent");
+      scrollTo(0, 0);
+    } catch (err) {
+      console.error(err);
+      setStatus("failed");
+    }
+  };
+
+  if (status === "sent") {
+    return (
+      <section className="section wrap sent">
+        <title>Request sent | Eroh Maro</title>
+        <h1>Request sent</h1>
+        <p>I’ll read it and reply to your email. If it’s urgent, message me on <a href={site.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>.</p>
+        <Link className="btn" to="/projects">See my work</Link>
+      </section>
+    );
+  }
+
+  return (
+    <section className="section wrap form-page form-page-hire">
+      <title>Get an estimate | Eroh Maro</title>
+      <header className="form-intro">
+        <h1>Get an estimate</h1>
+        <p>Choose what you need and the range updates as you go. Nothing is sent until you press the button at the end.</p>
+      </header>
+
+      <form className="form" onSubmit={submit}>
+        <Select
+          id="type" label="What do you need?" value={type} options={PROJECT_TYPES}
+          onChange={setType}
+        />
+
+        {consultation ? (
+          <Select id="duration" label="For how long?" value={duration} onChange={setDuration} options={CONSULTATION} />
+        ) : (
+          <>
+            <Select id="pages" label="How many pages?" value={pages} onChange={setPages} options={PAGES} />
+            <fieldset className="field">
+              <legend>What should it have?</legend>
+              <div className="checks">
+                {FEATURES.map((f) => (
+                  <label key={f.id}>
+                    <input type="checkbox" checked={features.includes(f.id)} onChange={() => toggleFeature(f.id)} />
+                    {f.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <Select id="timeline" label="When do you need it?" value={timeline} onChange={setTimeline} options={TIMELINES} />
+          </>
+        )}
+
+        <div className="field">
+          <label htmlFor="description">Tell me about the project</label>
+          <textarea id="description" name="description" rows="5" required />
+        </div>
+        <div className="field-pair">
+          <div className="field">
+            <label htmlFor="name">Your name</label>
+            <input id="name" name="name" autoComplete="name" required />
+          </div>
+          <div className="field">
+            <label htmlFor="email">Your email</label>
+            <input id="email" name="email" type="email" autoComplete="email" required />
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="referral">How did you hear about me?</label>
+          <select id="referral" name="referral">
+            <option>Google</option>
+            <option>LinkedIn</option>
+            <option>Twitter / X</option>
+            <option>Referral</option>
+            <option>WhatsApp</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <button className="btn" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Send request"}
+        </button>
+        <div role="status">
+          {status === "failed" && (
+            <p className="note note-bad">
+              Your request didn’t send. Your answers are still here, so try again, or email me at{" "}
+              <a href={`mailto:${site.email}`}>{site.email}</a>.
+            </p>
+          )}
+        </div>
+      </form>
+
+      <aside className="estimate" aria-live="polite">
+        <h2>Your estimate</h2>
+        {price.exact > 0 ? (
+          <p className="estimate-range">{range}</p>
+        ) : (
+          <p>{consultation ? "Choose how long you need me for to see a range." : "Choose what you need to see a range."}</p>
+        )}
+        <p>
+          {consultation
+            ? `Consultation starts at ${naira(MIN_CONSULTATION)} a month.`
+            : `Projects start at ${naira(MIN_PROJECT)}.`}{" "}
+          We agree the final price before I start.
+        </p>
+      </aside>
+    </section>
+  );
+}

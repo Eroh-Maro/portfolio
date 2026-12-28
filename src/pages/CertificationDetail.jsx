@@ -1,86 +1,58 @@
-import { useParams, Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import certifications from "../data/certifications";
-import "./CertificationDetail.css";
+import NotFound from "./NotFound";
+import "./Detail.css";
 
-function CertificationDetail() {
+export default function CertificationDetail() {
   const { slug } = useParams();
-  const cert = certifications.find((c) => c.slug === slug);
+  const index = certifications.findIndex((c) => c.slug === slug);
+  if (index < 0) return <NotFound what="certificate" />;
 
-  if (!cert) {
-    return (
-      <section className="cert-detail">
-        <p>Certification not found.</p>
-        <Link to="/">Back to home</Link>
-      </section>
-    );
-  }
+  const cert = certifications[index];
+  const next = certifications[(index + 1) % certifications.length];
 
   return (
-    <section className="cert-detail" data-aos="fade-up">
-      <Link to="/" className="back-link">← Back to certifications</Link>
+    <article className="detail wrap">
+      <title>{`${cert.title}, ${cert.issuer} | Eroh Maro`}</title>
+      <Link to="/#certificates" className="back">All certificates</Link>
 
-      <img src={cert.image} alt={cert.title} className="cert-detail-image" />
+      <div className="cert-page">
+        <div className="cert-page-text">
+          <h1>{cert.title}</h1>
+          <p className="detail-tagline">{cert.issuer}</p>
+          <p>{cert.description}</p>
 
-      <h1>{cert.title}</h1>
-      <p className="cert-detail-issuer">
-        {cert.issuer} &middot; {cert.date}
-        {cert.duration && ` · ${cert.duration}`}
-      </p>
-
-      {cert.role && <p className="cert-detail-role">{cert.role}</p>}
-
-      <p className="cert-detail-description">{cert.description}</p>
-
-      {cert.score && (
-        <p className="cert-score">
-          Score: <strong>{cert.score}</strong>
-        </p>
-      )}
-
-      {cert.credentialId && (
-        <p className="cert-credential-id">
-          Credential ID: <strong>{cert.credentialId}</strong>
-        </p>
-      )}
-
-      {cert.highlights && cert.highlights.length > 0 && (
-        <>
-          <h3>Highlights</h3>
-          <ul className="cert-highlights">
-            {cert.highlights.map((h, i) => (
-              <li key={i}>{h}</li>
-            ))}
+          <h2>What I achieved</h2>
+          <ul className="points">
+            {cert.highlights.map((h) => <li key={h}>{h}</li>)}
           </ul>
-        </>
-      )}
 
-      <h3>Skills Covered</h3>
-      <div className="cert-skills">
-        {cert.skills.map((skill) => (
-          <span key={skill} className="skill-badge">{skill}</span>
-        ))}
+          <dl className="facts">
+            {cert.role && <div><dt>My role</dt><dd>{cert.role}</dd></div>}
+            <div><dt>Finished</dt><dd>{cert.date}, after {cert.duration}</dd></div>
+            <div><dt>What I learned</dt><dd>{cert.skills.join(", ")}</dd></div>
+            {cert.credentialId && <div><dt>Credential ID</dt><dd>{cert.credentialId}</dd></div>}
+          </dl>
+
+          {cert.project && (
+            <div className="actions"><Link className="btn" to={cert.project.to}>{cert.project.label}</Link></div>
+          )}
+        </div>
+
+        <div className="cert-page-images">
+          <a href={cert.image} target="_blank" rel="noreferrer" aria-label="Open the certificate full size">
+            <img src={cert.image} width={cert.size[0]} height={cert.size[1]} alt={`${cert.issuer} certificate of completion for Eroh Oghenemaro Divine`} />
+          </a>
+          {cert.photos.map((p) => (
+            <figure key={p.src}>
+              <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" />
+              <figcaption>{p.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
 
-      {cert.images && cert.images.length > 0 && (
-        <>
-          <h3>Gallery</h3>
-          <div className="cert-gallery">
-            {cert.images.map((img, i) => (
-              <img key={i} src={img} alt={`${cert.title} extra ${i + 1}`} />
-            ))}
-          </div>
-        </>
-      )}
-
-      {cert.verifyUrl && (
-        <div className="cert-detail-links">
-          <a href={cert.verifyUrl} target="_blank" rel="noopener noreferrer">
-            Verify Credential
-          </a>
-        </div>
-      )}
-    </section>
+      <p className="next">Next certificate: <Link to={`/certifications/${next.slug}`}>{next.title}, {next.issuer}</Link></p>
+    </article>
   );
 }
-
-export default CertificationDetail;

@@ -1,0 +1,10 @@
+.teaching {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(1.5rem, 5vw, 5rem);
+}
+.teaching h2 { font-size: clamp(1.875rem, 3.4vw, 3rem); text-wrap: balance; }
+.teaching p { max-width: 52ch; }
+.teaching p:first-child { margin-top: 0; }
+@media (max-width: 860px) { .teaching { grid-template-columns: minmax(0, 1fr); } }

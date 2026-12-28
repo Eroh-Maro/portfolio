@@ -1,31 +1,41 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { RouterProvider } from 'react-router-dom'
-import './index.css'
-import router from './routers/router.jsx'
-import mobileRouter from './routers/MobileRouter.jsx'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+import "@fontsource-variable/familjen-grotesk";
+import "./index.css";
+import App from "./App.jsx";
+import Home from "./pages/Home.jsx";
+import Projects from "./pages/Projects.jsx";
+import ProjectDetail from "./pages/ProjectDetail.jsx";
+import CertificationDetail from "./pages/CertificationDetail.jsx";
+import About from "./pages/About.jsx";
+import Services from "./pages/Services.jsx";
+import Contact from "./pages/Contact.jsx";
+import Hire from "./pages/Hire.jsx";
+import NotFound from "./pages/NotFound.jsx";
 
-// Mobile detection hook
-import { useState, useEffect } from 'react'
-function useIsMobile(breakpoint = 600) {
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= breakpoint);
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= breakpoint);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [breakpoint]);
-  return isMobile;
-}
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <App />,
+    children: [
+      { index: true, element: <Home /> },
+      { path: "projects", element: <Projects /> },
+      { path: "projects/:slug", element: <ProjectDetail /> },
+      { path: "certifications/:slug", element: <CertificationDetail /> },
+      { path: "about", element: <About /> },
+      { path: "services", element: <Services /> },
+      // Old address, kept so existing links still work.
+      { path: "servicesPage", element: <Navigate to="/services" replace /> },
+      { path: "contact", element: <Contact /> },
+      { path: "hire", element: <Hire /> },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
 
-function Root() {
-  const isMobile = useIsMobile(600);
-  return (
-    <RouterProvider router={isMobile ? mobileRouter : router} />
-  );
-}
-
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <Root />
-  </StrictMode>,
-)
+    <RouterProvider router={router} />
+  </StrictMode>
+);

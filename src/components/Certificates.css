@@ -1,0 +1,12 @@
+.certs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2.5rem clamp(1.25rem, 2.5vw, 2.25rem);
+}
+/* Certificates differ in shape, so they sit on one shelf line. */
+.cert-paper { display: flex; align-items: flex-end; aspect-ratio: 1.29; }
+.cert-paper img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.cert h3 { margin-top: 1.1rem; font-size: 1.5rem; }
+.cert p { margin: 0.35rem 0 0; }
+.cert .cert-from { color: var(--ink-2); }
+@media (max-width: 860px) { .cert-paper { aspect-ratio: auto; } }

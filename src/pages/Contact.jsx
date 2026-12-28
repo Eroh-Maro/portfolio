@@ -1,172 +1,68 @@
-import "./Contact.css";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { send } from "../api";
+import { site } from "../data/site";
+import "./Forms.css";
 
-import transition from "../assets/transition.png";
+export default function Contact() {
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
 
-function Contact() {
-  const formRef = useRef(null);
-  const [isSending, setIsSending] = useState(false);
-  const [status, setStatus] = useState(null); // "success" | "error" | null
-
-const sendEmail = async (e) => {
-  e.preventDefault();
-  setIsSending(true);
-  setStatus(null);
-
-  const formData = new FormData(formRef.current);
-  const payload = Object.fromEntries(formData.entries());
-
-  try {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/contact`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) throw new Error("Request failed");
-
-    setStatus("success");
-    formRef.current.reset();
-  } catch (error) {
-    console.error(error);
-    setStatus("error");
-  } finally {
-    setIsSending(false);
-  }
-};
+  const submit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setStatus("sending");
+    try {
+      await send("contact", Object.fromEntries(new FormData(form)));
+      form.reset();
+      setStatus("sent");
+    } catch (err) {
+      console.error(err);
+      setStatus("failed");
+    }
+  };
 
   return (
-    <main className="contact-page">
-      {/* Header */}
-      <header className="contact-hero" data-aos="fade-up">
-        {/* <img
-          src={transition}
-          alt=""
-          className="contact-transition"
-        /> */}
+    <section className="section wrap form-page">
+      <title>Contact | Eroh Maro</title>
+      <div className="form-side">
+        <h1>Contact</h1>
+        <p>A role, a project, a question about learning to code. All fine.</p>
+        <dl className="ways">
+          <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+          <div><dt>WhatsApp</dt><dd><a href={site.whatsapp} target="_blank" rel="noreferrer">{site.phone}</a></dd></div>
+          <div><dt>LinkedIn</dt><dd><a href={site.linkedin} target="_blank" rel="noreferrer">oghenemaro-eroh</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href={site.github} target="_blank" rel="noreferrer">Eroh-Maro</a></dd></div>
+          <div><dt>Based in</dt><dd>Delta State, Nigeria (UTC+1)</dd></div>
+        </dl>
+        <p>Want a price for a project? <Link to="/hire">Get an estimate</Link> instead.</p>
+      </div>
 
-        <h1 className="contact-title">Contact</h1>
-
-        <p className="contact-text">
-          Have a question, idea, or just want to connect?
-          Feel free to reach out — I’ll respond as soon as I can.
-        </p>
-      </header>
-
-      {/* Content */}
-      <section className="contact-content">
-        <div className="contact-grid">
-          {/* Contact Form */}
-          <form
-            ref={formRef}
-            onSubmit={sendEmail}
-            className="contact-form glass"
-          >
-            <div className="form-group">
-              <label htmlFor="name">Name</label>
-              <input
-                id="name"
-                type="text"
-                name="name"
-                placeholder="Your name"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="email">Email</label>
-              <input
-                id="email"
-                type="email"
-                name="email"
-                placeholder="you@email.com"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="message">Message</label>
-              <textarea
-                id="message"
-                name="message"
-                rows="5"
-                placeholder="Write your message here..."
-                required
-              />
-            </div>
-
-            {/* Status messages */}
-            {status === "success" && (
-              <p className="form-status success">
-                Message sent successfully. I’ll get back to you soon.
-              </p>
-            )}
-
-            {status === "error" && (
-              <p className="form-status error">
-                Something went wrong. Please try again.
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="btn-primary"
-              disabled={isSending}
-            >
-              {isSending ? (
-                <span className="btn-loading">
-                  Sending<span className="dots" />
-                </span>
-              ) : (
-                "Send message"
-              )}
-            </button>
-          </form>
-
-          {/* Contact Info */}
-          <aside className="contact-info glass">
-            <h3>Other ways to reach me</h3>
-
-            <ul>
-              <li>
-                <span>Email</span>
-                <a href="mailto:maroeroh@gmail.com">
-                  maroeroh@gmail.com
-                </a>
-              </li>
-
-              <li>
-                <span>WhatsApp</span>
-                <a
-                  href="https://wa.me/2348149489321"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  +234 814 948 9321
-                </a>
-              </li>
-
-              <li>
-                <span>LinkedIn</span>
-                <a
-                  href="https://www.linkedin.com/in/oghenemaro-eroh-932314419?utm_source=share_via&utm_content=profile&utm_medium=member_android"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  linkedin.com/in/oghenemaro-eroh
-                </a>
-              </li>
-
-              <li>
-                <span>Location</span>
-                <p>Nigeria</p>
-              </li>
-            </ul>
-          </aside>
+      <form className="form" onSubmit={submit}>
+        <div className="field">
+          <label htmlFor="name">Your name</label>
+          <input id="name" name="name" autoComplete="name" required />
         </div>
-      </section>
-    </main>
+        <div className="field">
+          <label htmlFor="email">Your email</label>
+          <input id="email" name="email" type="email" autoComplete="email" required />
+        </div>
+        <div className="field">
+          <label htmlFor="message">Message</label>
+          <textarea id="message" name="message" rows="7" required />
+        </div>
+        <button className="btn" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Send message"}
+        </button>
+        <div role="status">
+          {status === "sent" && <p className="note note-ok">Message sent. I’ll reply to your email.</p>}
+          {status === "failed" && (
+            <p className="note note-bad">
+              Your message didn’t send. Try again, or email me at{" "}
+              <a href={`mailto:${site.email}`}>{site.email}</a>.
+            </p>
+          )}
+        </div>
+      </form>
+    </section>
   );
 }
-
-export default Contact;
